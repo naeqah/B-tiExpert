@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>BâtiExpert Clima — Fiche Client</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:#0d1b3e; --navy2:#1a2f5e; --blue:#1565c0; --blue2:#1e88e5;
+  --cyan:#29b6f6; --orange:#f59e0b; --orange2:#d97706;
+  --gray:#f0f4fa; --gray2:#cdd7e8; --gray3:#6b7a99;
+  --green:#16a34a; --red:#dc2626; --white:#fff;
+  --radius:14px; --shadow:0 2px 16px rgba(13,27,62,.09);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{min-height:100vh;font-family:'DM Sans',sans-serif;background:var(--gray);color:var(--navy);}
+
+/* ── HEADER ── */
+.hdr{background:linear-gradient(130deg,var(--navy) 60%,var(--navy2));padding:0;position:relative;overflow:hidden;}
+.hdr::before{content:'';position:absolute;right:-40px;top:0;width:220px;height:100%;background:linear-gradient(135deg,transparent 45%,rgba(245,158,11,.18));clip-path:polygon(35% 0,100% 0,100% 100%,0 100%);}
+.hdr::after{content:'';position:absolute;bottom:0;left:0;width:100%;height:3px;background:linear-gradient(90deg,var(--cyan) 33%,var(--blue2) 66%,var(--orange));}
+.hdr-inner{max-width:960px;margin:0 auto;padding:18px 24px 15px;display:flex;align-items:center;gap:18px;position:relative;z-index:1;}
+.hdr-logo{display:flex;align-items:center;gap:12px;}
+.hdr-logobox{width:52px;height:52px;background:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 4px 16px rgba(0,0,0,.25);flex-shrink:0;}
+.brand{font-size:20px;font-weight:800;color:#fff;letter-spacing:.5px;line-height:1.1;}
+.brand span{color:var(--cyan);}
+.brand-sub{font-size:9px;color:rgba(255,255,255,.45);letter-spacing:2.5px;text-transform:uppercase;}
+.hdr-sep{width:1px;height:44px;background:rgba(255,255,255,.18);}
+.hdr-title h1{font-size:15px;font-weight:700;color:#fff;letter-spacing:.3px;}
+.hdr-title p{font-size:11px;color:rgba(255,255,255,.5);margin-top:2px;}
+.hdr-badge{margin-left:auto;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:8px 14px;text-align:center;flex-shrink:0;}
+.hdr-badge .n{font-size:14px;font-weight:800;color:var(--cyan);line-height:1;}
+.hdr-badge .l{font-size:9px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:1px;}
+
+/* ── STEPS NAV ── */
+.steps-nav{background:var(--navy);padding:0 24px;}
+.steps-inner{max-width:960px;margin:0 auto;display:flex;}
+.step-tab{flex:1;padding:11px 6px;text-align:center;font-size:11px;font-weight:600;color:rgba(255,255,255,.35);cursor:pointer;border-bottom:3px solid transparent;transition:.2s;text-transform:uppercase;letter-spacing:.4px;display:flex;align-items:center;justify-content:center;gap:5px;}
+.step-tab.active{color:var(--cyan);border-bottom-color:var(--cyan);}
+.step-tab.done{color:var(--orange);border-bottom-color:var(--orange);}
+.snb{display:inline-flex;width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.1);align-items:center;justify-content:center;font-size:10px;font-weight:700;}
+.step-tab.active .snb{background:var(--cyan);color:var(--navy);}
+.step-tab.done .snb{background:var(--orange);color:#fff;}
+
+/* ── MAIN ── */
+.wrap{max-width:960px;margin:0 auto;padding:28px 20px 80px;}
+.section{display:none;animation:fadeUp .3s ease;}
+.section.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── SECTION HEADER ── */
+.sec-hdr{display:flex;align-items:center;gap:14px;margin-bottom:20px;}
+.sec-ico{width:48px;height:48px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.sec-ico.blue{background:linear-gradient(135deg,var(--blue),var(--blue2));}
+.sec-ico.orange{background:linear-gradient(135deg,var(--orange2),var(--orange));}
+.sec-ico.cyan{background:linear-gradient(135deg,#0284c7,var(--cyan));}
+.sec-ico.navy{background:linear-gradient(135deg,var(--navy),var(--navy2));}
+.sec-ico.green{background:linear-gradient(135deg,#15803d,var(--green));}
+.sec-hdr h2{font-size:19px;font-weight:700;color:var(--navy);}
+.sec-hdr p{font-size:12px;color:var(--gray3);margin-top:2px;}
+
+/* ── CARD ── */
+.card{background:#fff;border-radius:var(--radius);padding:22px;margin-bottom:16px;box-shadow:var(--shadow);border:1px solid rgba(13,27,62,.05);}
+.card-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--blue);margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.card-title::after{content:'';flex:1;height:1px;background:var(--gray2);}
+
+/* ── GRID ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.span2{grid-column:span 2;}
+.span3{grid-column:span 3;}
+.span4{grid-column:span 4;}
+
+/* ── FIELD ── */
+.field{display:flex;flex-direction:column;gap:5px;}
+.field label{font-size:11px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.4px;}
+.field label .req{color:var(--blue2);}
+.field label .tip{font-size:10px;color:var(--gray3);font-weight:400;text-transform:none;letter-spacing:0;margin-left:4px;}
+input[type=text],input[type=tel],input[type=email],input[type=date],select,textarea{
+  font-family:'DM Sans',sans-serif;font-size:14px;padding:11px 13px;
+  border:1.5px solid var(--gray2);border-radius:10px;background:#fafbfd;
+  color:var(--navy);outline:none;transition:.18s;width:100%;}
+input:focus,select:focus,textarea:focus{border-color:var(--blue2);background:#fff;box-shadow:0 0 0 3px rgba(30,136,229,.11);}
+input::placeholder,textarea::placeholder{color:#b8c5d6;}
+textarea{resize:vertical;min-height:90px;}
+
+/* ── TYPE CLIENT CARDS ── */
+.type-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.type-card{border:2px solid var(--gray2);border-radius:12px;padding:14px 10px;text-align:center;cursor:pointer;background:#fafbfd;transition:.18s;position:relative;}
+.type-card input{position:absolute;opacity:0;width:0;height:0;}
+.type-card:has(input:checked){border-color:var(--blue2);background:#eff6ff;}
+.type-card .ti{font-size:28px;margin-bottom:6px;}
+.type-card .tn{font-size:12px;font-weight:700;color:var(--navy);}
+.type-card .td{font-size:10px;color:var(--gray3);margin-top:2px;}
+
+/* ── CHECKBOX TAGS ── */
+.tags{display:flex;flex-wrap:wrap;gap:8px;}
+.tag{position:relative;}
+.tag input{position:absolute;opacity:0;}
+.tag label{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:2px solid var(--gray2);border-radius:50px;font-size:13px;font-weight:600;cursor:pointer;transition:.18s;background:#fff;color:var(--navy);}
+.tag input:checked + label{border-color:var(--blue);background:var(--blue);color:#fff;}
+
+/* ── RADIO NATURE ── */
+.nature-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+.nature-card{border:2px solid var(--gray2);border-radius:11px;padding:12px 8px;text-align:center;cursor:pointer;background:#fafbfd;position:relative;}
+.nature-card input{position:absolute;opacity:0;}
+.nature-card .ni{font-size:22px;margin-bottom:4px;}
+.nature-card .nn{font-size:11px;font-weight:700;color:var(--navy);}
+.nature-card:has(input:checked){border-color:var(--blue2);background:#eff6ff;}
+
+/* ── URGENCE ── */
+.urgence-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.urg{border:2.5px solid var(--gray2);border-radius:12px;padding:14px;text-align:center;cursor:pointer;background:#fff;position:relative;}
+.urg input{position:absolute;opacity:0;}
+.urg .ui{font-size:26px;margin-bottom:5px;}
+.urg .ul{font-size:12px;font-weight:800;margin-bottom:2px;}
+.urg .ud{font-size:10px;color:var(--gray3);}
+.urg.urg-g:has(input:checked){border-color:var(--green);background:#f0fdf4;}
+.urg.urg-o:has(input:checked){border-color:var(--orange);background:#fffbeb;}
+.urg.urg-r:has(input:checked){border-color:var(--red);background:#fef2f2;}
+
+/* ── AIDE GRID ── */
+.aide-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+
+/* ── RECAP ── */
+.recap-2col{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.rblock{background:#f8fafd;border:1px solid var(--gray2);border-radius:11px;padding:14px;}
+.rblock h4{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--blue);margin-bottom:10px;}
+.rline{display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px solid #eaf0fa;}
+.rline:last-child{border:none;}
+.rk{color:var(--gray3);}
+.rv{font-weight:600;color:var(--navy);text-align:right;max-width:58%;word-break:break-word;}
+.rdesc{font-size:12px;color:var(--navy);line-height:1.6;padding:8px 0;}
+
+/* ── BUTTONS ── */
+.btn-row{display:flex;gap:12px;justify-content:flex-end;margin-top:20px;}
+.btn{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;padding:12px 24px;border-radius:10px;border:none;cursor:pointer;transition:.18s;letter-spacing:.3px;}
+.btn-prev{background:#fff;color:var(--navy);border:2px solid var(--gray2);}
+.btn-prev:hover{background:var(--gray);}
+.btn-next{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;box-shadow:0 4px 14px rgba(21,101,192,.28);}
+.btn-next:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(21,101,192,.38);}
+.btn-pdf{background:linear-gradient(135deg,#dc2626,#ef4444);color:#fff;box-shadow:0 4px 14px rgba(220,38,38,.28);font-size:14px;padding:14px 28px;}
+.btn-pdf:hover{transform:translateY(-1px);}
+.btn-new{background:linear-gradient(135deg,var(--green),#22c55e);color:#fff;}
+
+/* ── DATETIME ── */
+.dt-badge{display:inline-flex;align-items:center;gap:7px;background:var(--navy);color:var(--cyan);border-radius:8px;padding:7px 13px;font-size:12px;font-weight:600;margin-bottom:18px;}
+
+/* ── SUCCESS ── */
+.success{display:none;text-align:center;padding:50px 20px;}
+.success.active{display:block;}
+.sico{width:80px;height:80px;background:linear-gradient(135deg,var(--green),#22c55e);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:38px;margin:0 auto 20px;box-shadow:0 8px 28px rgba(22,163,74,.3);}
+.success h2{font-size:28px;font-weight:800;margin-bottom:8px;}
+.success p{color:var(--gray3);font-size:14px;margin-bottom:24px;}
+.fref{display:inline-block;background:var(--navy);color:var(--cyan);font-size:20px;font-weight:800;padding:10px 24px;border-radius:10px;letter-spacing:2px;margin-bottom:28px;}
+
+/* ── FOOTER ── */
+.page-footer{background:var(--navy);color:rgba(255,255,255,.35);text-align:center;font-size:10px;padding:12px;margin-top:40px;}
+.page-footer strong{color:rgba(255,255,255,.65);}
+
+/* ── SPINNER ── */
+.spinner-overlay{display:none;position:fixed;inset:0;background:rgba(13,27,62,.75);z-index:9999;align-items:center;justify-content:center;flex-direction:column;gap:16px;}
+.spinner-overlay.show{display:flex;}
+.spinner{width:50px;height:50px;border:5px solid rgba(255,255,255,.2);border-top-color:var(--cyan);border-radius:50%;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.spinner-overlay p{color:#fff;font-size:14px;font-weight:600;}
+
+@media(max-width:640px){
+  .type-grid,.nature-grid,.urgence-grid,.g4{grid-template-columns:1fr 1fr;}
+  .g2,.g3,.recap-2col,.aide-grid{grid-template-columns:1fr;}
+  .span2,.span3,.span4{grid-column:span 1;}
+  .step-tab span.step-label{display:none;}
+  .hdr-badge{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- SPINNER -->
+<div class="spinner-overlay" id="spinnerOverlay">
+  <div class="spinner"></div>
+  <p>Génération du PDF en cours…</p>
+</div>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-inner">
+    <div class="hdr-logo">
+      <div class="hdr-logobox">🏗</div>
+      <div>
+        <div class="brand">BÂTIEXPERT <span>CLIMA</span></div>
+        <div class="brand-sub">Expertise · Confort · Performance</div>
+      </div>
+    </div>
+    <div class="hdr-sep"></div>
+    <div class="hdr-title">
+      <h1>📋 Fiche d'accueil client</h1>
+      <p>Remplissage tablette — génération PDF automatique</p>
+    </div>
+    <div class="hdr-badge">
+      <div class="n" id="ficheNum">—</div>
+      <div class="l">N° fiche</div>
+    </div>
+  </div>
+</div>
+
+<!-- STEPS -->
+<div class="steps-nav">
+  <div class="steps-inner">
+    <div class="step-tab active" onclick="goTo(1)"><span class="snb">1</span><span class="step-label">Client</span></div>
+    <div class="step-tab" onclick="goTo(2)"><span class="snb">2</span><span class="step-label">Demande</span></div>
+    <div class="step-tab" onclick="goTo(3)"><span class="snb">3</span><span class="step-label">Planning</span></div>
+    <div class="step-tab" onclick="goTo(4)"><span class="snb">4</span><span class="step-label">Admin</span></div>
+    <div class="step-tab" onclick="goTo(5)"><span class="snb">5</span><span class="step-label">Récap</span></div>
+  </div>
+</div>
+
+<div class="wrap">
+
+<!-- ══ ÉTAPE 1 ══ -->
+<div class="section active" id="s1">
+  <div class="sec-hdr">
+    <div class="sec-ico blue">👤</div>
+    <div><h2>Informations client</h2><p>Coordonnées de la personne qui se présente ou appelle</p></div>
+  </div>
+  <div class="dt-badge">🕐 <span id="dtDisplay">—</span></div>
+
+  <div class="card">
+    <div class="card-title">Type de client</div>
+    <div class="type-grid">
+      <label class="type-card"><input type="radio" name="typeClient" value="Particulier" checked>
+        <div class="ti">🏠</div><div class="tn">Particulier</div><div class="td">Résidence perso.</div>
+      </label>
+      <label class="type-card"><input type="radio" name="typeClient" value="Professionnel">
+        <div class="ti">🏢</div><div class="tn">Professionnel</div><div class="td">Entreprise / Commerce</div>
+      </label>
+      <label class="type-card"><input type="radio" name="typeClient" value="Bailleur / Agence">
+        <div class="ti">🔑</div><div class="tn">Bailleur / Agence</div><div class="td">Propriétaire bailleur</div>
+      </label>
+      <label class="type-card"><input type="radio" name="typeClient" value="Copropriété">
+        <div class="ti">🏗</div><div class="tn">Copropriété</div><div class="td">Syndic / Immeuble</div>
+      </label>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Identité</div>
+    <div class="g3">
+      <div class="field">
+        <label>Civilité</label>
+        <select id="civilite"><option value="">—</option><option>M.</option><option>Mme</option><option>Société</option></select>
+      </div>
+      <div class="field">
+        <label>NOM <span class="req">*</span></label>
+        <input type="text" id="nom" placeholder="NOM DE FAMILLE">
+      </div>
+      <div class="field">
+        <label>Prénom <span class="req">*</span></label>
+        <input type="text" id="prenom" placeholder="Prénom">
+      </div>
+      <div class="field span3">
+        <label>Société <span class="tip">(si professionnel)</span></label>
+        <input type="text" id="societe" placeholder="Nom de l'entreprise">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Contact</div>
+    <div class="g3">
+      <div class="field">
+        <label>Téléphone principal <span class="req">*</span></label>
+        <input type="tel" id="tel1" placeholder="06 XX XX XX XX">
+      </div>
+      <div class="field">
+        <label>Téléphone secondaire</label>
+        <input type="tel" id="tel2" placeholder="04 XX XX XX XX">
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="email" placeholder="email@exemple.com">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Adresse d'intervention</div>
+    <div class="g2">
+      <div class="field span2">
+        <label>Adresse <span class="req">*</span></label>
+        <input type="text" id="adresse" placeholder="N° et nom de la rue">
+      </div>
+      <div class="field">
+        <label>Code postal <span class="req">*</span></label>
+        <input type="text" id="cp" placeholder="13000" maxlength="5">
+      </div>
+      <div class="field">
+        <label>Ville <span class="req">*</span></label>
+        <input type="text" id="ville" placeholder="Marseille">
+      </div>
+      <div class="field">
+        <label>Étage / Appartement</label>
+        <input type="text" id="etage" placeholder="Ex : 3e gauche">
+      </div>
+      <div class="field">
+        <label>Digicode / Code d'accès</label>
+        <input type="text" id="digicode" placeholder="Ex : A1234#">
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-next" onclick="next(1)">Suivant →</button>
+  </div>
+</div>
+
+<!-- ══ ÉTAPE 2 ══ -->
+<div class="section" id="s2">
+  <div class="sec-hdr">
+    <div class="sec-ico orange">🔧</div>
+    <div><h2>Nature de la demande</h2><p>Type et description de l'intervention souhaitée</p></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Type d'intervention <span style="font-weight:400;color:var(--gray3);font-size:10px;">(plusieurs choix possibles)</span></div>
+    <div class="tags" id="tiGroup">
+      <div class="tag"><input type="checkbox" id="ti1" value="❄️ Climatisation"><label for="ti1">❄️ Climatisation</label></div>
+      <div class="tag"><input type="checkbox" id="ti2" value="🔥 Chauffage"><label for="ti2">🔥 Chauffage</label></div>
+      <div class="tag"><input type="checkbox" id="ti3" value="🚿 Plomberie"><label for="ti3">🚿 Plomberie</label></div>
+      <div class="tag"><input type="checkbox" id="ti4" value="⚡ Électricité"><label for="ti4">⚡ Électricité</label></div>
+      <div class="tag"><input type="checkbox" id="ti5" value="💨 Ventilation/VMC"><label for="ti5">💨 Ventilation / VMC</label></div>
+      <div class="tag"><input type="checkbox" id="ti6" value="🏠 Rénovation"><label for="ti6">🏠 Rénovation</label></div>
+      <div class="tag"><input type="checkbox" id="ti7" value="🪟 Menuiserie"><label for="ti7">🪟 Menuiserie</label></div>
+      <div class="tag"><input type="checkbox" id="ti8" value="🔩 Autre"><label for="ti8">🔩 Autre</label></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Nature de l'intervention</div>
+    <div class="nature-grid">
+      <label class="nature-card"><input type="radio" name="nature" value="Installation neuve">
+        <div class="ni">🆕</div><div class="nn">Installation neuve</div>
+      </label>
+      <label class="nature-card"><input type="radio" name="nature" value="Remplacement">
+        <div class="ni">🔄</div><div class="nn">Remplacement</div>
+      </label>
+      <label class="nature-card"><input type="radio" name="nature" value="Dépannage / Panne">
+        <div class="ni">🛠</div><div class="nn">Dépannage / Panne</div>
+      </label>
+      <label class="nature-card"><input type="radio" name="nature" value="Entretien / Maintenance">
+        <div class="ni">🔍</div><div class="nn">Entretien</div>
+      </label>
+      <label class="nature-card"><input type="radio" name="nature" value="Devis uniquement">
+        <div class="ni">📋</div><div class="nn">Devis uniquement</div>
+      </label>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Description</div>
+    <div class="field" style="margin-bottom:14px;">
+      <label>Description détaillée <span class="req">*</span> <span class="tip">— noter les mots du client</span></label>
+      <textarea id="description" placeholder="Ex : La clim Daikin installée en 2020 ne refroidit plus depuis 3 jours. Le compresseur démarre mais l'air reste chaud. Bruit anormal côté unité extérieure…" style="min-height:110px;"></textarea>
+    </div>
+    <div class="g4">
+      <div class="field">
+        <label>Marque <span class="tip">(si connu)</span></label>
+        <input type="text" id="marque" placeholder="Daikin, Atlantic…">
+      </div>
+      <div class="field">
+        <label>Modèle / Référence</label>
+        <input type="text" id="modele" placeholder="FTXM35R">
+      </div>
+      <div class="field">
+        <label>Année installation</label>
+        <input type="text" id="annee" placeholder="2019">
+      </div>
+      <div class="field">
+        <label>Sous garantie ?</label>
+        <select id="garantie">
+          <option value="">— ?</option>
+          <option>Oui</option><option>Non</option><option>À vérifier</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-prev" onclick="prev(2)">← Retour</button>
+    <button class="btn btn-next" onclick="next(2)">Suivant →</button>
+  </div>
+</div>
+
+<!-- ══ ÉTAPE 3 ══ -->
+<div class="section" id="s3">
+  <div class="sec-hdr">
+    <div class="sec-ico cyan">📅</div>
+    <div><h2>Planning de l'intervention</h2><p>Urgence, disponibilités et accès au logement</p></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Niveau d'urgence</div>
+    <div class="urgence-grid">
+      <label class="urg urg-g"><input type="radio" name="urgence" value="Normale — sous 15 jours">
+        <div class="ui">🟢</div><div class="ul" style="color:var(--green);">NORMALE</div><div class="ud">Sous 15 jours</div>
+      </label>
+      <label class="urg urg-o"><input type="radio" name="urgence" value="Urgent — cette semaine">
+        <div class="ui">🟡</div><div class="ul" style="color:var(--orange);">URGENT</div><div class="ud">Cette semaine</div>
+      </label>
+      <label class="urg urg-r"><input type="radio" name="urgence" value="Très urgent — sous 48h">
+        <div class="ui">🔴</div><div class="ul" style="color:var(--red);">TRÈS URGENT</div><div class="ud">Sous 48h</div>
+      </label>
+      <label class="urg urg-r"><input type="radio" name="urgence" value="Urgence absolue — aujourd'hui">
+        <div class="ui">🚨</div><div class="ul" style="color:var(--red);">URGENCE ABSOLUE</div><div class="ud">Aujourd'hui</div>
+      </label>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Disponibilités</div>
+    <div class="g3">
+      <div class="field">
+        <label>Date souhaitée</label>
+        <input type="date" id="dateSouhaitee">
+      </div>
+      <div class="field">
+        <label>Créneau préféré</label>
+        <select id="creneau">
+          <option value="">— Indifférent —</option>
+          <option>Matin (8h – 12h)</option>
+          <option>Après-midi (13h – 17h)</option>
+          <option>Fin de journée (17h – 19h)</option>
+          <option>Toute la journée</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Jours / Heures indisponibles</label>
+        <input type="text" id="indispo" placeholder="Ex : pas le mercredi">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Accès au logement</div>
+    <div class="g2">
+      <div class="field">
+        <label>Qui sera présent sur place ?</label>
+        <select id="presence">
+          <option>Le client lui-même</option>
+          <option>Un proche (clé remise)</option>
+          <option>Gardien / Concierge</option>
+          <option>Agence immobilière</option>
+          <option>Locataire</option>
+          <option>Personne (clé à récupérer)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Contact sur place <span class="tip">(si différent du client)</span></label>
+        <input type="text" id="contactPlace" placeholder="Nom + téléphone">
+      </div>
+      <div class="field span2">
+        <label>Remarques d'accès</label>
+        <input type="text" id="accesNote" placeholder="Interphone défectueux, appeler avant, chien dans l'appart…">
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-prev" onclick="prev(3)">← Retour</button>
+    <button class="btn btn-next" onclick="next(3)">Suivant →</button>
+  </div>
+</div>
+
+<!-- ══ ÉTAPE 4 ══ -->
+<div class="section" id="s4">
+  <div class="sec-hdr">
+    <div class="sec-ico navy">📝</div>
+    <div><h2>Informations administratives</h2><p>Budget, aides financières et notes internes</p></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Budget & Origine</div>
+    <div class="g3">
+      <div class="field">
+        <label>Budget estimé</label>
+        <select id="budget">
+          <option value="">— Non précisé —</option>
+          <option>Moins de 500 €</option>
+          <option>500 € – 1 000 €</option>
+          <option>1 000 € – 3 000 €</option>
+          <option>3 000 € – 5 000 €</option>
+          <option>Plus de 5 000 €</option>
+          <option>Pas de limite</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Comment a-t-il connu BâtiExpert ?</label>
+        <select id="source">
+          <option value="">— Inconnu —</option>
+          <option>Bouche à oreille</option>
+          <option>Google / Internet</option>
+          <option>Réseaux sociaux</option>
+          <option>Flyer / Affiche</option>
+          <option>Ancien client</option>
+          <option>Agence partenaire</option>
+          <option>Autre</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Devis existant ? N°</label>
+        <input type="text" id="devisRef" placeholder="DEV-XXXX">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Aides financières souhaitées</div>
+    <div class="aide-grid">
+      <div class="tag"><input type="checkbox" id="a1" value="MaPrimeRénov'"><label for="a1">MaPrimeRénov'</label></div>
+      <div class="tag"><input type="checkbox" id="a2" value="CEE"><label for="a2">CEE (Certificats Économies Énergie)</label></div>
+      <div class="tag"><input type="checkbox" id="a3" value="TVA réduite 10%"><label for="a3">TVA réduite 10%</label></div>
+      <div class="tag"><input type="checkbox" id="a4" value="Financement échelonné"><label for="a4">Financement / Paiement échelonné</label></div>
+      <div class="tag"><input type="checkbox" id="a5" value="Aucune"><label for="a5">Aucune / Non demandée</label></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Notes internes <span style="font-weight:400;color:var(--gray3);font-size:10px;">— non transmises au client</span></div>
+    <div class="g2" style="margin-bottom:14px;">
+      <div class="field">
+        <label>Technicien à affecter</label>
+        <input type="text" id="technicien" placeholder="Nom du technicien">
+      </div>
+      <div class="field">
+        <label>Priorité interne</label>
+        <select id="priorite">
+          <option>Standard</option>
+          <option>Prioritaire</option>
+          <option>VIP / Client fidèle</option>
+          <option>À confirmer d'abord</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Observations</label>
+      <textarea id="notes" placeholder="Ex : Client pressé, difficultés de communication, demande à être rappelé avant passage, adapter le ton commercial…"></textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Saisie par</div>
+    <div class="g2">
+      <div class="field">
+        <label>Nom de la secrétaire <span class="req">*</span></label>
+        <input type="text" id="secretaire" placeholder="Votre nom complet">
+      </div>
+      <div class="field">
+        <label>Date et heure de saisie</label>
+        <input type="text" id="dateSaisie" readonly style="background:var(--gray);color:var(--gray3);">
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-prev" onclick="prev(4)">← Retour</button>
+    <button class="btn btn-next" onclick="next(4)">Vérifier →</button>
+  </div>
+</div>
+
+<!-- ══ ÉTAPE 5 — RÉCAP ══ -->
+<div class="section" id="s5">
+  <div class="sec-hdr">
+    <div class="sec-ico green">✅</div>
+    <div><h2>Récapitulatif & Génération PDF</h2><p>Vérifiez les informations puis générez le PDF professionnel</p></div>
+  </div>
+
+  <div id="recapContent"></div>
+
+  <div class="card">
+    <div class="card-title">Validation finale</div>
+    <div class="field">
+      <label>Signature de la secrétaire <span class="req">*</span></label>
+      <input type="text" id="signature" placeholder="Saisissez votre nom complet pour valider">
+    </div>
+    <p style="font-size:11px;color:var(--gray3);margin-top:8px;">En générant le PDF, je certifie avoir recueilli ces informations auprès du client.</p>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-prev" onclick="prev(5)">← Modifier</button>
+    <button class="btn btn-pdf" onclick="genPDF()">📄 Générer le PDF professionnel</button>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div class="success" id="successBlock">
+  <div class="sico">✅</div>
+  <h2>PDF généré avec succès !</h2>
+  <p>Le PDF professionnel a été téléchargé sur votre appareil.</p>
+  <div class="fref" id="ficheRefFinal">—</div>
+  <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+    <button class="btn btn-pdf" onclick="genPDF()">📄 Re-télécharger le PDF</button>
+    <button class="btn btn-new" onclick="location.reload()">➕ Nouvelle fiche</button>
+  </div>
+</div>
+
+</div><!-- /wrap -->
+
+<div class="page-footer">
+  <strong>BâtiExpert Clima</strong> — 06 98 77 09 79 — batiexpertpaca@gmail.com — Région PACA &nbsp;|&nbsp; Document interne
+</div>
+
+<script>
+// ─── ÉTAT ───────────────────────────────────────────────────────────
+let cur = 1;
+const FICHE_NUM = (() => {
+  const d = new Date();
+  const dd = String(d.getDate()).padStart(2,'0');
+  const mm = String(d.getMonth()+1).padStart(2,'0');
+  const yy = String(d.getFullYear()).slice(2);
+  const r = Math.floor(Math.random()*900)+100;
+  return `FC-${yy}${mm}${dd}-${r}`;
+})();
+
+document.getElementById('ficheNum').textContent = FICHE_NUM;
+document.getElementById('ficheRefFinal').textContent = FICHE_NUM;
+
+function updateDT() {
+  const now = new Date();
+  const opts = {weekday:'long',day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'};
+  document.getElementById('dtDisplay').textContent = now.toLocaleDateString('fr-FR', opts);
+  document.getElementById('dateSaisie').value = now.toLocaleString('fr-FR');
+}
+updateDT(); setInterval(updateDT, 30000);
+
+// ─── NAV ────────────────────────────────────────────────────────────
+function goTo(n) { if (n <= cur) showStep(n); }
+function next(from) { if (!validate(from)) return; showStep(from+1); }
+function prev(from) { showStep(from-1); }
+
+function showStep(n) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById('s'+n);
+  if (el) el.classList.add('active');
+  document.querySelectorAll('.step-tab').forEach((t,i) => {
+    t.classList.remove('active','done');
+    if (i+1===n) t.classList.add('active');
+    else if (i+1<n) t.classList.add('done');
+  });
+  cur = n;
+  window.scrollTo({top:0,behavior:'smooth'});
+  if (n===5) buildRecap();
+}
+
+// ─── VALIDATION ─────────────────────────────────────────────────────
+function validate(n) {
+  const errs = [];
+  if (n===1) {
+    if (!v('nom')) errs.push('Nom du client requis');
+    if (!v('prenom')) errs.push('Prénom requis');
+    if (!v('tel1')) errs.push('Téléphone principal requis');
+    if (!v('adresse')) errs.push('Adresse requise');
+    if (!v('cp')) errs.push('Code postal requis');
+    if (!v('ville')) errs.push('Ville requise');
+  }
+  if (n===2) {
+    const tis = [...document.querySelectorAll('#tiGroup input:checked')];
+    if (!tis.length) errs.push('Sélectionnez au moins un type d\'intervention');
+    if (!v('description')) errs.push('Description requise');
+  }
+  if (n===4) {
+    if (!v('secretaire')) errs.push('Nom de la secrétaire requis');
+  }
+  if (errs.length) { alert('⚠️ Veuillez compléter :\n\n' + errs.map(e=>'• '+e).join('\n')); return false; }
+  return true;
+}
+function v(id) { return document.getElementById(id)?.value?.trim(); }
+function radioVal(name) { return document.querySelector(`input[name=${name}]:checked`)?.value || ''; }
+function checkVals(grpId) {
+  return [...document.querySelectorAll(`#${grpId} input:checked`)].map(i=>i.value).join(', ') || '—';
+}
+function checkValsArr(ids) {
+  return ids.map(id => document.getElementById(id)).filter(el => el?.checked).map(el=>el.value).join(', ') || '—';
+}
+
+// ─── RÉCAP ──────────────────────────────────────────────────────────
+function buildRecap() {
+  const urgence = radioVal('urgence');
+  const urgCol = urgence.includes('absolue') || urgence.includes('Très') ? '#dc2626'
+               : urgence.includes('Urgent') ? '#f59e0b' : '#16a34a';
+
+  const dateSouhaitee = v('dateSouhaitee');
+  const dateFormatted = dateSouhaitee
+    ? new Date(dateSouhaitee).toLocaleDateString('fr-FR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})
+    : '—';
+
+  document.getElementById('recapContent').innerHTML = `
+    <div class="recap-2col">
+      <div class="rblock">
+        <h4>👤 Client</h4>
+        <div class="rline"><span class="rk">Type</span><span class="rv">${radioVal('typeClient') || '—'}</span></div>
+        <div class="rline"><span class="rk">Identité</span><span class="rv">${v('civilite') || ''} ${v('nom') || ''} ${v('prenom') || ''}${v('societe') ? ' — '+v('societe') : ''}</span></div>
+        <div class="rline"><span class="rk">Téléphone</span><span class="rv">${v('tel1') || '—'}${v('tel2') ? ' / '+v('tel2') : ''}</span></div>
+        <div class="rline"><span class="rk">Email</span><span class="rv">${v('email') || '—'}</span></div>
+        <div class="rline"><span class="rk">Adresse</span><span class="rv">${v('adresse') || '—'}, ${v('cp') || ''} ${v('ville') || ''}${v('etage') ? ', '+v('etage') : ''}</span></div>
+        ${v('digicode') ? `<div class="rline"><span class="rk">Digicode</span><span class="rv">${v('digicode')}</span></div>` : ''}
+      </div>
+      <div class="rblock">
+        <h4>🔧 Demande</h4>
+        <div class="rline"><span class="rk">Interventions</span><span class="rv">${checkVals('tiGroup')}</span></div>
+        <div class="rline"><span class="rk">Nature</span><span class="rv">${radioVal('nature') || '—'}</span></div>
+        ${v('marque') ? `<div class="rline"><span class="rk">Équipement</span><span class="rv">${v('marque')}${v('modele') ? ' – '+v('modele') : ''}${v('annee') ? ' ('+v('annee')+')' : ''}</span></div>` : ''}
+        ${v('garantie') ? `<div class="rline"><span class="rk">Garantie</span><span class="rv">${v('garantie')}</span></div>` : ''}
+      </div>
+      <div class="rblock">
+        <h4>📅 Planning</h4>
+        <div class="rline"><span class="rk">Urgence</span><span class="rv" style="color:${urgCol};font-weight:800;">${urgence || '—'}</span></div>
+        <div class="rline"><span class="rk">Date souhaitée</span><span class="rv">${dateFormatted}</span></div>
+        ${v('creneau') ? `<div class="rline"><span class="rk">Créneau</span><span class="rv">${v('creneau')}</span></div>` : ''}
+        ${v('indispo') ? `<div class="rline"><span class="rk">Indisponible</span><span class="rv">${v('indispo')}</span></div>` : ''}
+        <div class="rline"><span class="rk">Présence</span><span class="rv">${v('presence') || '—'}</span></div>
+        ${v('contactPlace') ? `<div class="rline"><span class="rk">Contact place</span><span class="rv">${v('contactPlace')}</span></div>` : ''}
+        ${v('accesNote') ? `<div class="rline"><span class="rk">Accès</span><span class="rv">${v('accesNote')}</span></div>` : ''}
+      </div>
+      <div class="rblock">
+        <h4>📝 Admin</h4>
+        ${v('budget') ? `<div class="rline"><span class="rk">Budget</span><span class="rv">${v('budget')}</span></div>` : ''}
+        ${v('source') ? `<div class="rline"><span class="rk">Source</span><span class="rv">${v('source')}</span></div>` : ''}
+        <div class="rline"><span class="rk">Aides</span><span class="rv">${checkValsArr(['a1','a2','a3','a4','a5'])}</span></div>
+        <div class="rline"><span class="rk">Priorité</span><span class="rv">${v('priorite') || '—'}</span></div>
+        ${v('technicien') ? `<div class="rline"><span class="rk">Technicien</span><span class="rv">${v('technicien')}</span></div>` : ''}
+        <div class="rline"><span class="rk">Saisie par</span><span class="rv">${v('secretaire') || '—'}</span></div>
+        <div class="rline"><span class="rk">N° Fiche</span><span class="rv" style="color:var(--blue);font-weight:800;">${FICHE_NUM}</span></div>
+      </div>
+    </div>
+    ${v('description') ? `
+    <div class="rblock" style="margin-top:14px;">
+      <h4>💬 Description de la demande</h4>
+      <div class="rdesc">${v('description')}</div>
+    </div>` : ''}
+    ${v('notes') ? `
+    <div class="rblock" style="margin-top:14px;border-left:3px solid var(--orange);">
+      <h4>🔒 Notes internes</h4>
+      <div class="rdesc" style="color:var(--gray3);font-style:italic;">${v('notes')}</div>
+    </div>` : ''}
+  `;
+}
+
+// ─── GÉNÉRATION PDF ─────────────────────────────────────────────────
+async function genPDF() {
+  const sig = v('signature');
+  if (!sig) { alert('Veuillez signer la fiche avant de générer le PDF.'); return; }
+
+  const overlay = document.getElementById('spinnerOverlay');
+  overlay.classList.add('show');
+
+  await new Promise(r => setTimeout(r, 100));
+
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation:'portrait', unit:'mm', format:'a4' });
+    const PW = 210, PH = 297;
+    const ML = 15, MR = 15, MT = 15;
+    let y = MT;
+
+    // ── Couleurs ──
+    const C = {
+      navy:   [13,  27,  62],
+      blue:   [21, 101, 192],
+      blue2:  [30, 136, 229],
+      cyan:   [41, 182, 246],
+      orange: [245,158, 11],
+      gray:   [240,244,250],
+      gray2:  [205,215,232],
+      gray3:  [107,122,153],
+      green:  [ 22,163, 74],
+      red:    [220, 38, 38],
+      white:  [255,255,255],
+    };
+    const cset = (c, type='fill') => {
+      if (type==='fill') doc.setFillColor(...c);
+      else doc.setDrawColor(...c);
+    };
+    const tset = (c) => doc.setTextColor(...c);
+    const fset = (f,s) => doc.setFont('helvetica',f).setFontSize(s);
+
+    // ── HEADER BANDEAU ──
+    const HDR_H = 38;
+    cset(C.navy); doc.rect(0, 0, PW, HDR_H, 'F');
+    // Triangle déco orange
+    doc.setFillColor(245,158,11); doc.setGState(new doc.GState({opacity:0.15}));
+    doc.triangle(PW*0.6, 0, PW, 0, PW, HDR_H, 'F');
+    doc.setGState(new doc.GState({opacity:1}));
+    // Bande tricolore bas header
+    cset(C.cyan);   doc.rect(0, HDR_H-2, 70, 2, 'F');
+    cset(C.blue2);  doc.rect(70, HDR_H-2, 70, 2, 'F');
+    cset(C.orange); doc.rect(140, HDR_H-2, 70, 2, 'F');
+    // Texte société
+    tset(C.white); fset('bold', 20); doc.text('BATIEXPERT', ML, 16);
+    tset(C.cyan);  fset('bold', 11); doc.text('CLIMA', ML, 24);
+    // Séparateur
+    cset(C.white,'stroke'); doc.setGState(new doc.GState({opacity:0.2}));
+    doc.setLineWidth(0.3); doc.line(82, 6, 82, HDR_H-6);
+    doc.setGState(new doc.GState({opacity:1}));
+    // Titre doc
+    tset(C.white); fset('bold', 12); doc.text("FICHE D'ACCUEIL CLIENT", 88, 13);
+    tset(C.gray2); fset('normal', 7.5); 
+    doc.text('Document interne - Usage secretariat', 88, 20);
+    doc.text(`Saisie le : ${document.getElementById('dateSaisie').value}`, 88, 26);
+    // Badge numéro
+    cset([22,45,92]); doc.roundedRect(PW-54, 9, 38, 16, 3, 3, 'F');
+    tset(C.cyan);  fset('bold', 6.5); doc.text('N  FICHE', PW-35, 15.5, {align:'center'});
+    tset(C.white); fset('bold', 9);   doc.text(FICHE_NUM, PW-35, 22, {align:'center'});
+
+    y = HDR_H + 8;
+
+    // ── Helpers ──
+    const pageCheck = (needed=20) => {
+      if (y + needed > PH - 15) {
+        doc.addPage();
+        // Mini header page 2+
+        cset(C.navy); doc.rect(0,0,PW,10,'F');
+        tset(C.white); fset('bold',7); doc.text('BATIEXPERT CLIMA', ML, 6.5);
+        tset(C.cyan);  fset('bold',7); doc.text(`Fiche client - ${FICHE_NUM}`, PW-ML, 6.5, {align:'right'});
+        // Footer
+        cset(C.navy); doc.rect(0,PH-9,PW,9,'F');
+        tset(C.white); fset('normal',6.5); 
+        doc.text(`BatiExpert Clima  -  06 98 77 09 79  -  batiexpertpaca@gmail.com  -  Region PACA  |  ${FICHE_NUM}`, PW/2, PH-4, {align:'center'});
+        y = 16;
+      }
+    };
+
+    const sectionBar = (title) => {
+      pageCheck(12);
+      cset(C.navy); doc.rect(ML, y, PW-ML-MR, 8, 'F');
+      // Accent cyan gauche
+      cset(C.cyan); doc.rect(ML, y, 3, 8, 'F');
+      tset(C.white); fset('bold', 8.5); doc.text(title, ML+6, y+5.5);
+      y += 11;
+    };
+
+    const label = (txt, lx, ly, lw=60) => {
+      tset(C.gray3); fset('bold', 7); doc.text(txt.toUpperCase(), lx, ly);
+    };
+    const field = (val, fx, fy, fw) => {
+      cset(C.gray2,'stroke'); doc.setLineWidth(0.3);
+      cset([250,251,253]); doc.roundedRect(fx, fy, fw, 7.5, 1.5, 1.5, 'FD');
+      if (val) { tset(C.navy); fset('normal', 9); doc.text(String(val), fx+3, fy+5.3); }
+    };
+    const bigField = (val, fx, fy, fw, fh) => {
+      cset(C.gray2,'stroke'); doc.setLineWidth(0.3);
+      cset([250,251,253]); doc.roundedRect(fx, fy, fw, fh, 1.5, 1.5, 'FD');
+      if (val) {
+        tset(C.navy); fset('normal', 8.5);
+        const lines = doc.splitTextToSize(val, fw-6);
+        doc.text(lines, fx+3, fy+5);
+      }
+    };
+    const rowOf = (items) => {
+      // items = [{label,value,x,w}]
+      const rowH = 14;
+      pageCheck(rowH+2);
+      items.forEach(({lbl, val, x, w}) => {
+        label(lbl, x, y+4);
+        field(val, x, y+5.5, w);
+      });
+      y += rowH;
+    };
+
+    // ── 1. TYPE CLIENT ──
+    sectionBar('1.  TYPE DE CLIENT');
+    pageCheck(20);
+    const tc = radioVal('typeClient');
+    const tcItems = [
+      {v:'Particulier', ic:'PARTIC.'},
+      {v:'Professionnel', ic:'PROFESS.'},
+      {v:'Bailleur / Agence', ic:'BAILLEUR'},
+      {v:'Copropriété', ic:'COPRO.'}
+    ];
+    const tcW = (PW-ML-MR) / 4;
+    tcItems.forEach((item, i) => {
+      const bx = ML + i*tcW;
+      const active = tc === item.v;
+      if (active) {
+        cset(C.blue2); doc.roundedRect(bx+1, y, tcW-2, 14, 2, 2, 'F');
+        tset(C.white);
+      } else {
+        cset(C.gray2,'stroke'); doc.setLineWidth(0.3);
+        cset([250,251,253]); doc.roundedRect(bx+1, y, tcW-2, 14, 2, 2, 'FD');
+        tset(C.navy);
+      }
+      fset('bold', 8); doc.text(item.v, bx + tcW/2, y+9, {align:'center'});
+    });
+    y += 18;
+
+    // ── 2. IDENTITÉ ──
+    sectionBar('2.  IDENTITE DU CLIENT');
+    rowOf([
+      {lbl:'Civilité',  val:v('civilite'), x:ML,    w:25},
+      {lbl:'Nom *',     val:v('nom'),      x:ML+27, w:75},
+      {lbl:'Prénom *',  val:v('prenom'),   x:ML+104,w:76},
+    ]);
+    rowOf([
+      {lbl:'Société (si professionnel)', val:v('societe'), x:ML,    w:85},
+      {lbl:'Tél. principal *',           val:v('tel1'),    x:ML+87, w:50},
+      {lbl:'Tél. secondaire',            val:v('tel2'),    x:ML+139,w:41},
+    ]);
+    rowOf([{lbl:'Email', val:v('email'), x:ML, w:PW-ML-MR}]);
+
+    // ── 3. ADRESSE ──
+    sectionBar("3.  ADRESSE D'INTERVENTION");
+    rowOf([{lbl:'Adresse complète *', val:v('adresse'), x:ML, w:PW-ML-MR}]);
+    rowOf([
+      {lbl:'Code postal *',      val:v('cp'),       x:ML,    w:28},
+      {lbl:'Ville *',            val:v('ville'),    x:ML+30, w:62},
+      {lbl:'Étage / Appt.',      val:v('etage'),    x:ML+94, w:46},
+      {lbl:'Code accès',         val:v('digicode'), x:ML+142,w:38},
+    ]);
+
+    // ── 4. DEMANDE ──
+    sectionBar('4.  NATURE DE LA DEMANDE');
+    pageCheck(12);
+    label('TYPE D\'INTERVENTION', ML, y+4);
+    y += 5.5;
+    tset(C.navy); fset('normal', 9);
+    const tiVal = checkVals('tiGroup');
+    bigField(tiVal, ML, y, PW-ML-MR, 9);
+    y += 12;
+
+    label('NATURE', ML, y+4);
+    y += 5.5;
+    const natVal = radioVal('nature');
+    bigField(natVal, ML, y, PW-ML-MR, 9);
+    y += 12;
+
+    pageCheck(35);
+    label('DESCRIPTION DÉTAILLÉE *', ML, y+4);
+    y += 5.5;
+    const descLines = doc.splitTextToSize(v('description') || '', PW-ML-MR-6);
+    const descH = Math.max(20, descLines.length * 4.5 + 5);
+    bigField(v('description'), ML, y, PW-ML-MR, descH);
+    y += descH + 4;
+
+    rowOf([
+      {lbl:'Marque',         val:v('marque'),  x:ML,    w:50},
+      {lbl:'Modèle / Réf.',  val:v('modele'),  x:ML+52, w:55},
+      {lbl:'Année',          val:v('annee'),   x:ML+109,w:30},
+      {lbl:'Garantie',       val:v('garantie'),x:ML+141,w:39},
+    ]);
+
+    // ── 5. URGENCE ──
+    sectionBar('5.  NIVEAU D\'URGENCE');
+    pageCheck(22);
+    const urg = radioVal('urgence');
+    const urgItems = [
+      {v:"Normale — sous 15 jours",      lbl:'NORMALE',       sub:'Sous 15 jours',    col:C.green},
+      {v:"Urgent — cette semaine",        lbl:'URGENT',        sub:'Cette semaine',    col:C.orange},
+      {v:"Très urgent — sous 48h",        lbl:'TRES URGENT',   sub:'Sous 48h',         col:C.red},
+      {v:"Urgence absolue — aujourd'hui", lbl:'URG. ABSOLUE',  sub:"Aujourd'hui",      col:C.red},
+    ];
+    const uW = (PW-ML-MR)/4;
+    urgItems.forEach((item, i) => {
+      const bx = ML + i*uW;
+      const active = urg === item.v;
+      if (active) {
+        doc.setFillColor(...item.col); doc.roundedRect(bx+1, y, uW-2, 16, 2, 2, 'F');
+        tset(C.white);
+      } else {
+        cset(C.gray2,'stroke'); doc.setLineWidth(0.3);
+        cset([250,251,253]); doc.roundedRect(bx+1, y, uW-2, 16, 2, 2, 'FD');
+        tset(C.navy);
+      }
+      fset('bold', 8); doc.text(item.lbl, bx+uW/2, y+7.5, {align:'center'});
+      tset(active ? [220,240,255] : C.gray3);
+      fset('normal', 6.5); doc.text(item.sub, bx+uW/2, y+12.5, {align:'center'});
+    });
+    y += 20;
+
+    rowOf([
+      {lbl:'Date souhaitée',            val:v('dateSouhaitee'), x:ML,    w:50},
+      {lbl:'Créneau préféré',           val:v('creneau'),       x:ML+52, w:55},
+      {lbl:'Jours indisponibles',       val:v('indispo'),       x:ML+109,w:71},
+    ]);
+
+    // ── 6. ACCÈS ──
+    sectionBar('6.  ACCES AU LOGEMENT');
+    rowOf([
+      {lbl:'Présence sur place',        val:v('presence'),     x:ML,    w:87},
+      {lbl:'Contact sur place',         val:v('contactPlace'), x:ML+89, w:91},
+    ]);
+    rowOf([{lbl:"Remarques d'accès", val:v('accesNote'), x:ML, w:PW-ML-MR}]);
+
+    // ── 7. ADMIN ──
+    sectionBar('7.  INFORMATIONS ADMINISTRATIVES');
+    rowOf([
+      {lbl:'Budget estimé',       val:v('budget'),   x:ML,    w:55},
+      {lbl:'Comment connu ?',     val:v('source'),   x:ML+57, w:60},
+      {lbl:'N° devis existant',   val:v('devisRef'), x:ML+119,w:61},
+    ]);
+
+    pageCheck(12);
+    label('AIDES FINANCIÈRES SOUHAITÉES', ML, y+4);
+    y += 5.5;
+    const aidesVal = checkValsArr(['a1','a2','a3','a4','a5']);
+    bigField(aidesVal, ML, y, PW-ML-MR, 9);
+    y += 12;
+
+    rowOf([
+      {lbl:'Technicien à affecter',  val:v('technicien'), x:ML,   w:87},
+      {lbl:'Priorité interne',       val:v('priorite'),   x:ML+89,w:91},
+    ]);
+
+    if (v('notes')) {
+      pageCheck(25);
+      label('NOTES INTERNES (non transmises au client)', ML, y+4);
+      y += 5.5;
+      const notesLines = doc.splitTextToSize(v('notes'), PW-ML-MR-6);
+      const notesH = Math.max(12, notesLines.length * 4.5 + 5);
+      // Fond orangé pour les notes internes
+      cset([255,251,235]); doc.setFillColor(255,251,235);
+      cset(C.orange,'stroke'); doc.setLineWidth(0.5);
+      doc.roundedRect(ML, y, PW-ML-MR, notesH, 1.5, 1.5, 'FD');
+      tset(C.navy); fset('italic', 8.5);
+      doc.text(notesLines, ML+3, y+5);
+      y += notesH + 4;
+    }
+
+    // ── 8. VALIDATION ──
+    sectionBar('8.  VALIDATION DE LA FICHE');
+    pageCheck(25);
+    // Box validation
+    cset(C.navy,'stroke'); doc.setLineWidth(0.5);
+    cset([248,250,253]); doc.roundedRect(ML, y, PW-ML-MR, 22, 3, 3, 'FD');
+    // Gauche : signature
+    label('NOM ET SIGNATURE DE LA SECRETAIRE *', ML+4, y+5);
+    field(sig, ML+4, y+6.5, 82);
+    // Droite : date
+    label('DATE ET HEURE DE SAISIE', ML+92, y+5);
+    cset(C.gray); cset(C.gray2,'stroke'); doc.setLineWidth(0.3);
+    doc.roundedRect(ML+92, y+6.5, 82, 7.5, 1.5, 1.5, 'FD');
+    tset(C.gray3); fset('normal', 8.5);
+    doc.text(document.getElementById('dateSaisie').value, ML+94, y+11.8);
+    y += 25;
+
+    // ── FOOTER page 1 ──
+    cset(C.navy); doc.rect(0, PH-9, PW, 9, 'F');
+    tset(C.white); fset('normal', 6.5);
+    doc.text(
+      `BatiExpert Clima  -  06 98 77 09 79  -  batiexpertpaca@gmail.com  -  Region PACA  |  ${FICHE_NUM}`,
+      PW/2, PH-4, {align:'center'}
+    );
+
+    // ── SAVE ──
+    doc.save(`BatiExpert_Fiche_${FICHE_NUM}.pdf`);
+
+    overlay.classList.remove('show');
+
+    // Afficher succès
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('successBlock').classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+
+  } catch(err) {
+    overlay.classList.remove('show');
+    console.error(err);
+    alert('Erreur lors de la génération du PDF. Vérifiez que jsPDF est bien chargé.\n\n' + err.message);
+  }
+}
+</script>
+</body>
+</html>
